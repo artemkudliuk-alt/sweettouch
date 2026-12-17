@@ -976,3 +976,10 @@ textarea, .dd__list, .fdd__list { scrollbar-width: thin; scrollbar-color: rgb(18
 }
 @media (min-width: 1024px) { .why { grid-template-columns: repeat(6, minmax(0, 1fr)); } .why li { grid-column: span 2; } .why li:nth-child(n+4) { grid-column: span 3; } } /* five points: 3 + 2, no orphan */
 @media (max-width: 720px) { .phead__h--long { font-size: clamp(30px, 10.5vw, 44px); } } /* "Arrondissement" fits a phone */
+.prose__in > .prose__h2:first-child { margin-top: 0; } /* a section that opens with a heading keeps the same rhythm as the others */
+/* District pages: the 34 suburbs in two columns on phones, not one long strip */
+@media (max-width: 720px) {
+  .dtiles--plain { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dtiles--plain .dtile { padding: 14px 14px; }
+  .dtiles--plain .dtile span { font-size: 16px; line-height: 1.2; }
+}

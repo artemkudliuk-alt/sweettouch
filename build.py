@@ -973,7 +973,7 @@ def build_place(key):
 {f'<section class="sect girls" data-tone="noir"><h2 class="h2 h2--m">Girls in this {parent[2]}</h2>{girls(names[:10])}</section>' if names else ""}
 <section class="sect prose" data-tone="noir"><div class="prose__in">{"".join(body)}</div></section>
 {f'<section class="sect massages" data-tone="noir"><h2 class="h2 h2--m">Other erotic massage services</h2>{rail([mcard(n, p) for n, p in others], "Other erotic massage services")}</section>' if others else ""}
-{f'<section class="sect prose" data-tone="noir"><div class="prose__in"><h2 class="prose__h2">Suburbs of Paris</h2><div class="dtiles">' + "".join(f'<a class="dtile" href="{e(po.local(u, GSLUGS))}"><span>{e(t)}</span></a>' for t, u in subs) + "</div></div></section>" if subs else ""}
+{f'<section class="sect prose" data-tone="noir"><div class="prose__in"><h2 class="prose__h2">Suburbs of Paris</h2><div class="dtiles dtiles--plain">' + "".join(f'<a class="dtile" href="{e(po.local(u, GSLUGS))}"><span>{e(t)}</span></a>' for t, u in subs) + "</div></div></section>" if subs else ""}
 {footer()}"""
     desc = (intro[0] if intro else title)[:155]
     return page(f"{title} - SweetTouch", desc, html_)
