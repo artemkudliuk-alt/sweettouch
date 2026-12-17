@@ -952,3 +952,27 @@ button.btn { border: 0; }
 ::-webkit-scrollbar-thumb { background: rgb(184 146 90 / 0.55); border-radius: 99px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--or); }
 textarea, .dd__list, .fdd__list { scrollbar-width: thin; scrollbar-color: rgb(184 146 90 / 0.45) transparent; }
+.phead__bg[src*="p-hdr-blog"] { object-position: 62% 0%; } /* the face is at the very top of this frame */
+@media (max-width: 720px) { .thread { display: none; } } /* client 17.12: no thin line in the left gutter on phones */
+/* About (client 17.12): text larger and wider, photos smaller and blended into the page (darkened, soft edges, no frame) */
+.about3 { position: relative; isolation: isolate; overflow: hidden; min-height: clamp(520px, 52vw, 760px); display: grid; align-content: center; }
+.about3__text { position: relative; max-width: 760px; }
+.about3--rev .about3__text { margin-left: auto; }
+.about3__text p { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.7; opacity: 0.86; margin-top: 20px; }
+.about3__text .lead { font: italic 400 clamp(22px, 2vw, 30px)/1.35 var(--serif); opacity: 1; color: var(--chair); }
+.about3__bg { position: absolute; z-index: -1; top: 0; height: 100%; width: 42%; object-fit: cover; opacity: 0.5; pointer-events: none;
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.about3__bg--r { right: 0; object-position: 50% 30%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(transparent, #000 20%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 55%), linear-gradient(transparent, #000 20%, #000 75%, transparent); }
+.about3__bg--l { left: 0; object-position: 50% 25%; -webkit-mask-image: linear-gradient(270deg, transparent, #000 55%), linear-gradient(transparent, #000 20%, #000 75%, transparent); mask-image: linear-gradient(270deg, transparent, #000 55%), linear-gradient(transparent, #000 20%, #000 75%, transparent); }
+.why { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(28px, 3vw, 48px); counter-reset: why; }
+.why li { counter-increment: why; display: grid; gap: 8px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line); }
+.why li::before { content: "0" counter(why); font: 400 clamp(36px, 3vw, 48px)/1 var(--serif); color: var(--or); }
+.why h3 { font: italic 400 clamp(22px, 1.8vw, 27px)/1.15 var(--serif); margin: 0; }
+.why__sub { color: var(--or); font-size: 14px; margin: 0; }
+.why p { font-size: 15px; line-height: 1.6; opacity: 0.8; margin: 0; }
+@media (max-width: 720px) {
+  .about3 { min-height: 0; }
+  .about3__bg { width: 100%; opacity: 0.22; }
+}
+@media (min-width: 1024px) { .why { grid-template-columns: repeat(6, minmax(0, 1fr)); } .why li { grid-column: span 2; } .why li:nth-child(n+4) { grid-column: span 3; } } /* five points: 3 + 2, no orphan */
+@media (max-width: 720px) { .phead__h--long { font-size: clamp(30px, 10.5vw, 44px); } } /* "Arrondissement" fits a phone */

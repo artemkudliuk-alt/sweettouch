@@ -89,11 +89,19 @@ def name_to_slug(infos):
     return find
 
 
+# District, suburb and France city pages (client 17.12): saved old pages in ../content/txt/sub as "<section>__<slug>.txt"
+PLACE_PREFIX = {"paris-locations": "paris", "suburbs": "suburb", "erotic-massage-in-france": "france"}
+PLACES = sorted(p.stem for p in (TXT / "sub").glob("*.txt"))
+PLACE_FILE = {"/" + k.replace("__", "/"): f"{PLACE_PREFIX[k.split('__')[0]]}-{k.split('__')[1]}.html" for k in PLACES}
+
+
 def local(url, girl_slugs):
     """Old-site URL -> page of this site when we have it, otherwise the old page."""
     if not url or url.startswith(("tel:", "mailto:", "#")):
         return url
     u = re.sub(r"^https?://(www\.)?sweettouch\.fr", "", url).rstrip("/")
+    if u in PLACE_FILE:
+        return PLACE_FILE[u]
     if u.startswith("/info/") and u[6:] in MFILE:
         return MFILE[u[6:]]
     if u.startswith("/girl/"):

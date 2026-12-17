@@ -42,6 +42,9 @@ SUB = ["Tantric Massage", "Nuru Massage", "Lingam Massage", "Body to Body Massag
 
 # Real masseuses from sweettouch.fr (content/scrape_girls.py); photos are img/g-<slug>-<n>.webp (prep_girls.py)
 GIRLS = json.loads((CONTENT / "girls.json").read_text(encoding="utf-8"))
+for _g in GIRLS:  # old-site typos that split the nationality filter (client 17.12: "Ukrainia" next to "Ukrainian")
+    _n = _g["params"].get("Nationality")
+    if _n: _g["params"]["Nationality"] = {"Ukrainia": "Ukrainian", "Ukraina": "Ukrainian"}.get(_n.strip(), _n.strip())
 GIRL = {g["name"]: g for g in GIRLS}
 gphoto = lambda name: f'g-{GIRL[name]["slug"]}-0'
 
@@ -533,7 +536,7 @@ def phead(title, crumbs, sub="", img=None):
     sub = f'<p class="phead__sub">{e(sub)}</p>' if sub else ""
     bg = f'<img class="phead__bg" src="img/{img}.webp" alt="" sizes="100vw" fetchpriority="high">' if img else ""
     return (f'<header class="sect phead{" phead--img" if img else ""}" data-tone="wine">{bg}<nav class="crumbs" aria-label="Breadcrumb">{trail}</nav>'
-            f'<h1 class="phead__h">{e(title)}</h1>{sub}</header>')
+            f'<h1 class="phead__h{" phead__h--long" if max(map(len, title.split())) >= 12 else ""}">{e(title)}</h1>{sub}</header>')
 
 
 def build_massages():
@@ -797,7 +800,7 @@ def job_form():
 </form>
 <div class="jf__contacts"><h3 class="prose__h3">Contact information</h3>
   <ul class="links"><li><a href="tel:+33758963765">Phone +33 7 58 96 37 65</a></li><li><a href="https://wa.me/33758963765">WhatsApp +33 7 58 96 37 65</a></li>
-  <li><a href="viber://add?number=+33758963765">Viber +33 7 58 96 37 65</a></li><li><a href="mailto:erotic.sweettouch@gmail.com">erotic.sweettouch@gmail.com</a></li></ul></div>"""
+  <li><a href="https://t.me/sweettouchfr">Telegram @sweettouchfr</a></li><li><a href="mailto:erotic.sweettouch@gmail.com">erotic.sweettouch@gmail.com</a></li></ul></div>"""
 
 
 def build_contact():
@@ -884,20 +887,91 @@ def build_about():
     si, mi = L.index("Services"), L.index("Masseuses and masseurs")
     para = lambda ls: "".join(f'<p class="lead">{e(t)}</p>' if t.startswith("Relive") else f"<p>{e(t)}</p>" for t in ls)
     nums = [(str(len(GIRLS)), "masseuses"), (str(len(INFOS)), "massages"), ("24/7", "booking support"), ("2015", "in Paris since")]
+    # client 17.12: smaller photos blended into the page (no frames), wider and larger text, more information (the home page's own texts)
+    H = lines("page_.txt")
+    adv_block = H[H.index("Premium service and quality"):H.index("## How it works")]
+    advs = [adv_block[k:k + 4] for k in range(0, len(adv_block), 4)]
+    hw = between(H, "## How it works", "Blog")
+    hw_intro, steps = hw[0], [hw[k:k + 3] for k in range(1, len(hw), 3)]
+    blend = lambda img, side: f'<img class="about3__bg about3__bg--{side}" src="img/{img}.webp" alt="" sizes="(max-width: 720px) 100vw, 40vw" loading="lazy" decoding="async">'
     body = f"""{phead("About SweetTouch", [("SweetTouch", "index.html")], img="p-hdr-about")}
 <section class="sect about-lead" data-tone="noir"><p class="lead lead--wide">{e(L[0])}</p></section>
-<section class="sect split split--dark" data-tone="wine">
-  <div><h2 class="h2 h2--m">Services</h2>{para(L[si + 1:mi])}</div>
-  <figure class="about2__img"><img src="img/v-adv-techniques.webp" alt="" sizes="(max-width: 720px) 92vw, 46vw" loading="lazy"></figure>
+<section class="sect about3" data-tone="wine">{blend("v-adv-premium", "r")}
+  <div class="about3__text"><h2 class="h2 h2--m">Services</h2>{para(L[si + 1:mi])}</div>
 </section>
 <section class="sect nums" data-tone="noir">{"".join(f'<div><b>{n}</b><span>{t}</span></div>' for n, t in nums)}</section>
-<section class="sect split split--dark split--rev" data-tone="wine">
-  <figure class="about2__img"><img src="img/v-about.webp" alt="" sizes="(max-width: 720px) 92vw, 46vw" loading="lazy"></figure>
-  <div><h2 class="h2 h2--m">Masseuses and masseurs</h2>{para(L[mi + 1:])}</div>
+<section class="sect about3 about3--rev" data-tone="wine">{blend("z-bg-how", "l")}
+  <div class="about3__text"><h2 class="h2 h2--m">Masseuses and masseurs</h2>{para(L[mi + 1:])}</div>
+</section>
+<section class="sect about-why" data-tone="noir"><h2 class="h2 h2--m">Why SweetTouch</h2>
+  <ol class="why">{"".join(f'<li><h3>{e(a)}</h3><p class="why__sub">{e(b)}</p><p>{e(c)}</p></li>' for a, b, c, _ in advs)}</ol>
+</section>
+<section class="sect how" data-tone="noir"><h2 class="h2">How it works</h2><p class="how__intro">{e(hw_intro)}</p>
+  <ol class="steps">{"".join(f'<li class="step"><span class="step__n">{e(n)}</span><h3>{e(t)}</h3><p>{e(p_)}</p></li>' for n, t, p_ in steps)}</ol>
+  <p class="prose__cta"><a class="btn btn--gold btn--xl" href="contact.html">{icon("calendar")}Make a booking</a></p>
 </section>
 <section class="sect girls" data-tone="noir"><h2 class="h2 h2--m">Meet our masseuses</h2>{girls([g["name"] for g in GIRLS[:5]])}</section>
 {footer()}"""
     return page("About SweetTouch - erotic massage in Paris", L[0][:155], body)
+
+
+def build_place(key):
+    """Paris district, suburb or France city: the old page's text 1:1 in the site's layout (intro, masseuses, article, other massages, suburbs)."""
+    kind, slug = key.split("__")
+    it = po.raw_items(f"sub/{key}.txt")
+    L = [t for t, _ in it]
+    h1 = next(i for i, t in enumerate(L) if t.startswith("# "))
+    end = next((i for i, t in enumerate(L) if t == "You can find us"), len(L))
+    it, L = it[h1:end], L[h1:end]
+    title = L[0][2:].strip()
+    bi = next((i for i, t in enumerate(L) if t == "Book online"), 2)
+    intro = [t for t in L[1:bi] if t]
+    gi = next((i for i, t in enumerate(L) if t.startswith("Girls in this")), bi)
+    oi = next((i for i, t in enumerate(L) if t == "Other erotic massage services"), len(L))
+    si = next((i for i, t in enumerate(L) if t == "Suburbs" and i > oi), len(L))
+    names = [t for t in L[gi + 1:oi] if t in GIRL]
+    skip = lambda t: not t or t.startswith("girl_video") or t.isdigit() or t in ("vip", "silver") or t in GIRL
+    art = [t for t in L[gi + 1:oi] if not skip(t)]
+    # article: ## headings, paragraphs; short lines after a line ending with ":" form a list
+    body, lst = [], []
+    def flush():
+        if lst:
+            body.append('<ul class="prose__ul">' + "".join(f"<li>{e(x.rstrip(' .;'))}</li>" for x in lst) + "</ul>"); lst.clear()
+    listing = False
+    for t in art:
+        if t.startswith("#"):
+            flush(); listing = False
+            lvl = 2 if t.startswith("## ") else 3
+            body.append(f'<h{lvl} class="prose__h{lvl}">{e(t.lstrip("# "))}</h{lvl}>')
+        elif listing and len(t) < 70:
+            lst.append(t)
+        else:
+            flush(); listing = t.endswith((":", "such as"))
+            body.append(f"<p>{e(t)}</p>")
+    flush()
+    # the intro sometimes carries a "•" list in one line
+    intro_html = ""
+    for t in intro:
+        parts = [x.strip() for x in t.split("•") if x.strip()]
+        intro_html += f'<p class="lead">{e(parts[0])}</p>' + ('<ul class="prose__ul">' + "".join(f"<li>{e(x.rstrip(' .,'))}</li>" for x in parts[1:]) + "</ul>" if len(parts) > 1 else "")
+    norm = lambda t: f"{t} €" if re.search(r"— \d+$", t) else t
+    others = services([norm(t) for t in L[oi + 1:si] if t]) if oi < len(L) else []
+    tail = it[si + 1:] if si < len(L) else []  # name line, then "N girls" carrying the link
+    subs = [(tail[k - 1][0], u) for k, (t, u) in enumerate(tail) if k and u and "/suburbs/" in u]
+    parent = {"paris-locations": ("Paris locations", "paris-locations.html", "district"), "suburbs": ("Paris locations", "paris-locations.html", "city"),
+              "erotic-massage-in-france": ("Erotic Massage in France", "erotic-massage-in-france.html", "city")}[kind]
+    img = "p-hdr-erotic-massage-in-france" if kind == "erotic-massage-in-france" else "p-hdr-paris-locations"
+    cta = (f'<p class="prose__cta"><a class="btn btn--gold btn--xl" href="contact.html">{icon("calendar")}Book online</a>'
+           f'<a class="btn btn--line btn--xl" href="https://wa.me/33758963765">{icon("chat")}WhatsApp</a></p>')
+    html_ = f"""{phead(title, [("SweetTouch", "index.html"), (parent[0], parent[1])], img=img)}
+<section class="sect prose" data-tone="noir"><div class="prose__in">{intro_html}{cta}</div></section>
+{f'<section class="sect girls" data-tone="noir"><h2 class="h2 h2--m">Girls in this {parent[2]}</h2>{girls(names[:10])}</section>' if names else ""}
+<section class="sect prose" data-tone="noir"><div class="prose__in">{"".join(body)}</div></section>
+{f'<section class="sect massages" data-tone="noir"><h2 class="h2 h2--m">Other erotic massage services</h2>{rail([mcard(n, p) for n, p in others], "Other erotic massage services")}</section>' if others else ""}
+{f'<section class="sect prose" data-tone="noir"><div class="prose__in"><h2 class="prose__h2">Suburbs of Paris</h2><div class="dtiles">' + "".join(f'<a class="dtile" href="{e(po.local(u, GSLUGS))}"><span>{e(t)}</span></a>' for t, u in subs) + "</div></div></section>" if subs else ""}
+{footer()}"""
+    desc = (intro[0] if intro else title)[:155]
+    return page(f"{title} - SweetTouch", desc, html_)
 
 
 def build_sitemap():
@@ -921,6 +995,7 @@ out.update({po.MFILE[sl]: away(build_info(d)) for sl, d in INFOS.items()})
 SPECIAL = {"sitemap": build_sitemap, "contact": build_contact, "book-your-massage": build_book_page, "about": build_about}
 out.update({f"{sl}.html": away(SPECIAL[sl]() if sl in SPECIAL else build_text(sl)) for sl in po.SECONDARY})
 out.update({f"girl-{g['slug']}.html": away(build_girl(g, home_rows())) for g in GIRLS})
+out.update({po.PLACE_FILE["/" + k.replace("__", "/")]: away(build_place(k)) for k in po.PLACES})
 for name, h in out.items():
-    (ROOT / name).write_text(h, encoding="utf-8")
+    (ROOT / name).write_text(h.replace("Viber", "Telegram"), encoding="utf-8")  # the salon has no Viber (client 17.12); old texts mention it
 print("built", len(out), "pages")
