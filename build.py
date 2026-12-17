@@ -966,12 +966,15 @@ def build_place(key):
     parent = {"paris-locations": ("Paris locations", "paris-locations.html", "district"), "suburbs": ("Paris locations", "paris-locations.html", "city"),
               "erotic-massage-in-france": ("Erotic Massage in France", "erotic-massage-in-france.html", "city")}[kind]
     img = "p-hdr-erotic-massage-in-france" if kind == "erotic-massage-in-france" else "p-hdr-paris-locations"
+    # client 17.12: a photo of its own on the right of the article, blended into the page, standing still while the text scrolls
+    # the client chose one photo for all 75 pages (variant 1 of five, photos/places/t-2nd-a.jpeg)
+    side = '<div class="place-art__side" aria-hidden="true"><img src="img/pl-side.webp" alt="" loading="lazy" decoding="async"></div>'
     cta = (f'<p class="prose__cta"><a class="btn btn--gold btn--xl" href="contact.html">{icon("calendar")}Book online</a>'
            f'<a class="btn btn--line btn--xl" href="https://wa.me/33758963765">{icon("chat")}WhatsApp</a></p>')
     html_ = f"""{phead(title, [("SweetTouch", "index.html"), (parent[0], parent[1])], img=img)}
 <section class="sect prose" data-tone="noir"><div class="prose__in">{intro_html}{cta}</div></section>
 {f'<section class="sect girls" data-tone="noir"><h2 class="h2 h2--m">Girls in this {parent[2]}</h2>{girls(names[:10])}</section>' if names else ""}
-<section class="sect prose" data-tone="noir"><div class="prose__in">{"".join(body)}</div></section>
+<section class="sect prose{" place-art" if side else ""}" data-tone="noir"><div class="prose__in">{"".join(body)}</div>{side}</section>
 {f'<section class="sect massages" data-tone="noir"><h2 class="h2 h2--m">Other erotic massage services</h2>{rail([mcard(n, p) for n, p in others], "Other erotic massage services")}</section>' if others else ""}
 {f'<section class="sect prose" data-tone="noir"><div class="prose__in"><h2 class="prose__h2">Suburbs of Paris</h2><div class="dtiles dtiles--plain">' + "".join(f'<a class="dtile" href="{e(po.local(u, GSLUGS))}"><span>{e(t)}</span></a>' for t, u in subs) + "</div></div></section>" if subs else ""}
 {footer()}"""
