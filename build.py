@@ -932,10 +932,15 @@ def build_place(key):
     names = [t for t in L[gi + 1:oi] if t in GIRL]
     skip = lambda t: not t or t.startswith("girl_video") or t.isdigit() or t in ("vip", "silver") or t in GIRL
     art = [t for t in L[gi + 1:oi] if not skip(t)]
+    dup = [t for t in art if intro and t[:60] == intro[0][:60]]  # the old intro is a cut-down copy of a paragraph below: show it once, in full
+    if dup:
+        intro[0] = max([intro[0]] + dup, key=len); art = [t for t in art if t not in dup]
     # article: ## headings, paragraphs; short lines after a line ending with ":" form a list
     body, lst = [], []
     def flush():
-        if lst:
+        if len(lst) == 1:
+            body.append(f"<p>{e(lst[0])}</p>"); lst.clear()
+        elif lst:
             body.append('<ul class="prose__ul">' + "".join(f"<li>{e(x.rstrip(' .;'))}</li>" for x in lst) + "</ul>"); lst.clear()
     listing = False
     for t in art:
@@ -943,7 +948,7 @@ def build_place(key):
             flush(); listing = False
             lvl = 2 if t.startswith("## ") else 3
             body.append(f'<h{lvl} class="prose__h{lvl}">{e(t.lstrip("# "))}</h{lvl}>')
-        elif listing and len(t) < 70:
+        elif (listing and len(t) < 70) or (len(t) < 45 and not t.endswith((".", "!", "?", ":"))):  # short name-like lines are list items
             lst.append(t)
         else:
             flush(); listing = t.endswith((":", "such as"))
